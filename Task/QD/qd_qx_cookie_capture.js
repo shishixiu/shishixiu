@@ -1,6 +1,7 @@
 /**
  * 起点读书 Cookie 捕获 → 青龙 config.sh（Quantumult X script-response-body）
- * 拦截 h5.if.qidian.com/argus/api/v1/user/getlogininfo：从请求头 Cookie 取完整起点 cookie，
+ * 拦截 h5.if.qidian.com/argus/api/v1/user/getlogininfo：只处理 Referer 来自福利中心
+ * （/new/welfareCenter）的请求，从请求头 Cookie 取完整起点 cookie，
  * 用响应确认已登录（Result=0 且 Data.UserId 存在）后写入青龙的 QDREADER_COOKIE。
  * 原响应原样放行（$done({})）。青龙配置读 BoxJS 的 MT_QL_HOST / MT_QL_CLIENT_ID /
  * MT_QL_CLIENT_SECRET / MT_QL_FILE（已有 qinglong app），单键 JSON 兜底 $prefs["qd_cfg"]。
@@ -8,6 +9,7 @@
  */
 
 var DEFAULT_ALLOW = '^https?://h5\\.if\\.qidian\\.com/argus/api/v1/user/getlogininfo';
+var DEFAULT_REFERER = '^https?://h5\\.if\\.qidian\\.com/new/welfareCenter';
 
 var CFG = {
   QL_HOST: '',
@@ -23,7 +25,8 @@ var CFG = {
   FAIL_BACKOFF: 60,
   NOTIFY_FULL: false,
   NOTIFY: true,
-  ALLOW: DEFAULT_ALLOW
+  ALLOW: DEFAULT_ALLOW,
+  REFERER_ALLOW: DEFAULT_REFERER
 };
 
 var PREF_CFG = 'qd_cfg';
@@ -39,6 +42,7 @@ var BJ = {
   NOTIFY: 'QD_NOTIFY',
   NOTIFY_FULL: 'QD_NOTIFY_FULL',
   ALLOW: 'QD_ALLOW',
+  REFERER: 'QD_REFERER',
   COOKIE: 'QD_LAST_COOKIE',
   USERID: 'QD_LAST_USERID',
   GUID: 'QD_LAST_GUID',
@@ -217,6 +221,14 @@ function getHeader(headers, name) {
     }
   }
   return '';
+}
+
+// QX 规则只能按 URL 匹配；getlogininfo 是通用接口（月票页也会调），来源用 Referer 卡死
+function isWelfareRef(ref) {
+  if (!ref) return false;
+  var re;
+  try { re = new RegExp(CFG.REFERER_ALLOW); } catch (e) { re = new RegExp(DEFAULT_REFERER); }
+  return re.test(ref);
 }
 
 function cookieFp(cookie) {
@@ -455,6 +467,8 @@ function loadCfg() {
   if (bjVar && /^[A-Za-z_][A-Za-z0-9_]*$/.test(String(bjVar).trim())) CFG.VAR = String(bjVar).trim();
   var bjAllow = prefsGet(BJ.ALLOW);
   if (bjAllow) CFG.ALLOW = String(bjAllow).trim();
+  var bjRef = prefsGet(BJ.REFERER);
+  if (bjRef) CFG.REFERER_ALLOW = String(bjRef).trim();
   var bjNotify = prefsGet(BJ.NOTIFY);
   if (bjNotify !== null && bjNotify !== undefined && bjNotify !== '') {
     CFG.NOTIFY = isTrue(bjNotify);
@@ -475,6 +489,7 @@ function loadCfg() {
       CFG.FILE = j.FILE || CFG.FILE;
       if (j.VAR && /^[A-Za-z_][A-Za-z0-9_]*$/.test(String(j.VAR))) CFG.VAR = String(j.VAR);
       if (j.ALLOW) CFG.ALLOW = j.ALLOW;
+      if (j.REFERER) CFG.REFERER_ALLOW = j.REFERER;
     } else {
       log('⚠ $prefs["' + PREF_CFG + '"] 不是合法 JSON');
     }
@@ -550,6 +565,12 @@ async function onResponse(req, resp) {
   if (!url || !allowRe.test(url)) {
     log('未命中抓取范围，跳过：' + url.slice(0, 90));
     return { hit: false, skip: 'not-target' };
+  }
+
+  var ref = getHeader(req.headers, 'referer');
+  if (!isWelfareRef(ref)) {
+    log('非福利中心来源（Referer=' + (ref ? ref.slice(0, 80) : '(空)') + '）⇒ 跳过');
+    return { hit: false, skip: 'not-welfare', referer: ref ? ref.slice(0, 120) : '' };
   }
 
   var cookie = getHeader(req.headers, 'cookie').trim();
@@ -650,6 +671,10 @@ async function selftest() {
   chk('响应判据：Result 非 0 ⇒ 不认', !parseLoginInfo('{"Result":"-1","Data":{"UserId":"1"}}').ok);
   chk('响应判据：无 UserId ⇒ 不认', !parseLoginInfo('{"Result":"0","Data":{}}').ok);
   chk('响应判据：非 JSON ⇒ 不认', !parseLoginInfo('<html>').ok);
+
+  chk('Referer：福利中心页 ⇒ 认', isWelfareRef('https://h5.if.qidian.com/new/welfareCenter/?_viewmode=0&_smode=1'));
+  chk('Referer：月票页 ⇒ 不认', !isWelfareRef('https://h5.if.qidian.com/h5/mine/monthTicket?_smode=1'));
+  chk('Referer：空 ⇒ 不认', !isWelfareRef(''));
 
   var b1 = buildNextValue('', CK, '10000001');
   chk('纯串：整串替换', b1.value === CK && b1.mode === 'plain');
@@ -801,6 +826,7 @@ if (isNode()) {
     parseCookie: parseCookie,
     checkCookie: checkCookie,
     cookieValue: cookieValue,
+    isWelfareRef: isWelfareRef,
     parseLoginInfo: parseLoginInfo,
     buildNextValue: buildNextValue,
     patchVar: patchVar,
