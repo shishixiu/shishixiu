@@ -1,10 +1,10 @@
 #!name=起点读书 Cookie → 青龙 config.sh
-#!desc=只拦 h5.if.qidian.com/argus/api/v1/user/getlogininfo（确认登录态的接口），从请求 Cookie 取完整起点 cookie（16 字段）写入青龙 config.sh 的 QDREADER_COOKIE。只读放行，不改请求/响应；其它页面不触发。
+#!desc=只拦 h5.if.qidian.com/argus/api/v1/user/getlogininfo，且只处理 Referer 来自福利中心（/new/welfareCenter）的请求；从请求 Cookie 取完整起点 cookie（16 字段）写入青龙 config.sh 的 QDREADER_COOKIE。只读放行，不改请求/响应；其它页面不触发。
 #!system=iOS
 #!author=shishixiu
 
 [rewrite_local]
-# ★ host + 路径前缀精确命中；script-response-body 只读响应（确认 Result=0 / UserId），原样放行
+# QX 规则只能按 URL 匹配；getlogininfo 是通用接口（月票页也会调），脚本再按 Referer 限定只认福利中心
 ^https?:\/\/h5\.if\.qidian\.com\/argus\/api\/v1\/user\/getlogininfo url script-response-body https://raw.githubusercontent.com/shishixiu/shishixiu/main/Task/QD/qd_qx_cookie_capture.js
 
 [mitm]
