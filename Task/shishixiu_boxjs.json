@@ -332,6 +332,98 @@
         "https://raw.githubusercontent.com/Orz-3/mini/master/Alpha/kuaishou.png",
         "https://raw.githubusercontent.com/Orz-3/mini/master/Color/kuaishou.png"
       ]
+    },
+    {
+      "id": "qd_qx_capture",
+      "name": "起点读书 Cookie",
+      "keys": [
+        "QD_VAR",
+        "QD_NOTIFY",
+        "QD_NOTIFY_FULL",
+        "QD_ALLOW",
+        "QD_STATE",
+        "QD_LAST_USERID",
+        "QD_LAST_GUID",
+        "QD_LAST_COOKIE",
+        "QD_LAST_RESULT",
+        "QD_LAST_TS"
+      ],
+      "settings": [
+        {
+          "id": "QD_VAR",
+          "name": "写入的变量名",
+          "val": "QDREADER_COOKIE",
+          "type": "text",
+          "placeholder": "QDREADER_COOKIE",
+          "desc": "默认 QDREADER_COOKIE（JSON 多账号按 UserId 更新）；要写别的变量名才改这里"
+        },
+        {
+          "id": "QD_NOTIFY",
+          "name": "同步时弹通知",
+          "val": true,
+          "type": "boolean",
+          "desc": "每次抓到都会同步并弹一条（值相同也弹，只是一次读）"
+        },
+        {
+          "id": "QD_NOTIFY_FULL",
+          "name": "通知显示完整 cmfuToken",
+          "val": false,
+          "type": "boolean",
+          "desc": "关闭时通知里只显示 cmfuToken 指纹（防锁屏泄露）；打开后显示完整值，通知会变长"
+        },
+        {
+          "id": "QD_ALLOW",
+          "name": "抓取范围（正则）",
+          "val": "^https?://h5\\.if\\.qidian\\.com/argus/api/v1/user/getlogininfo",
+          "type": "text",
+          "desc": "默认只认 getlogininfo，一般不用改"
+        },
+        {
+          "id": "QD_STATE",
+          "name": "⓪ 同步状态",
+          "val": "",
+          "type": "text",
+          "desc": "自动写入：上次同步的 cookie 指纹与时间"
+        },
+        {
+          "id": "QD_LAST_USERID",
+          "name": "① UserId",
+          "val": "",
+          "type": "text",
+          "desc": "自动写入，getlogininfo 的 Data.UserId（也是 JSON 多账号的 key）"
+        },
+        {
+          "id": "QD_LAST_GUID",
+          "name": "② Guid",
+          "val": "",
+          "type": "text",
+          "desc": "自动写入，getlogininfo 的 Data.Guid"
+        },
+        {
+          "id": "QD_LAST_COOKIE",
+          "name": "③ Cookie",
+          "val": "",
+          "type": "textarea",
+          "rows": 6,
+          "autoGrow": true,
+          "desc": "自动写入，完整 16 字段 cookie，可直接复制；删掉它 = 重置"
+        },
+        {
+          "id": "QD_LAST_RESULT",
+          "name": "④ 最近一次同步结果",
+          "val": "",
+          "type": "text",
+          "desc": "如「已写入 1 行」「无变化」「失败：…」"
+        },
+        {
+          "id": "QD_LAST_TS",
+          "name": "⑤ 最近同步时间",
+          "val": "",
+          "type": "text",
+          "desc": "自动写入"
+        }
+      ],
+      "author": "@shishixiu"
     }
   ]
 }
