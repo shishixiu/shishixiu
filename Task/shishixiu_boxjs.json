@@ -341,6 +341,7 @@
         "QD_NOTIFY",
         "QD_NOTIFY_FULL",
         "QD_ALLOW",
+        "QD_REFERER",
         "QD_STATE",
         "QD_LAST_USERID",
         "QD_LAST_GUID",
@@ -377,6 +378,13 @@
           "val": "^https?://h5\\.if\\.qidian\\.com/argus/api/v1/user/getlogininfo",
           "type": "text",
           "desc": "默认只认 getlogininfo，一般不用改"
+        },
+        {
+          "id": "QD_REFERER",
+          "name": "只认这个来源页面（Referer 正则）",
+          "val": "^https?://h5\\.if\\.qidian\\.com/new/welfareCenter",
+          "type": "text",
+          "desc": "默认只处理福利中心（/new/welfareCenter）页面发起的 getlogininfo；月票、活动中心等其它页面不触发"
         },
         {
           "id": "QD_STATE",
