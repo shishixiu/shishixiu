@@ -1,0 +1,13 @@
+#!name=起点读书 Cookie → 青龙 config.sh
+#!desc=只拦 h5.if.qidian.com/argus/api/v1/user/getlogininfo（确认登录态的接口），从请求 Cookie 取完整起点 cookie（16 字段）写入青龙 config.sh 的 QDREADER_COOKIE。只读放行，不改请求/响应；其它页面不触发。
+#!system=iOS
+#!author=shishixiu
+
+[rewrite_local]
+# ★ host + 路径前缀精确命中；script-response-body 只读响应（确认 Result=0 / UserId），原样放行
+^https?:\/\/h5\.if\.qidian\.com\/argus\/api\/v1\/user\/getlogininfo url script-response-body https://raw.githubusercontent.com/shishixiu/shishixiu/main/Task/QD/qd_qx_cookie_capture.js
+
+[mitm]
+# ★ QX 写法就是纯列表（官方 sample.conf：hostname = *.example.com, example.com，支持 * 和 ?）
+#   ⛔ 不要加 %APPEND% —— 那是 Surge / Loon 模块的语法，QX 不认
+hostname = h5.if.qidian.com
